@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V9K app - 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        :root {
+            --bg-black: #050811;
+            --surface-dark: #0c1222;
+            --surface-card: #111a30;
+            --border-dark: #1d2948;
+            --blue-primary: #2563eb;
+            --blue-bright: #3b82f6;
+            --blue-glow: #38bdf8;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        header {
+            background: linear-gradient(145deg, #02040a 0%, #091633 58%, #1d4ed8 100%);
+            padding: 2rem 1.5rem 3.8rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-dark);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+        }
+
+        .header-content {
+            max-width: 920px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .header-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.45rem;
+        }
+
+        .badge-year {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: var(--blue-glow);
+            padding: 0.3rem 0.95rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            margin-bottom: 0.6rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Jam, Menit, dan Detik Real-Time Pojok Kanan Atas */
+        .live-clock-box {
+            background: rgba(2, 4, 10, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 0.65rem 0.95rem;
+            text-align: right;
+            flex-shrink: 0;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+
+        .live-time {
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--blue-glow);
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        .live-date {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            margin-top: 0.2rem;
+        }
+
+        main {
+            max-width: 920px;
+            width: 100%;
+            margin: -2rem auto 3rem auto;
+            padding: 0 1.5rem;
+            flex: 1;
+            text-align: left;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Pemutar Video MP4 Internal */
+        .player-wrapper {
+            display: none;
+            background: var(--surface-dark);
+            border: 1px solid var(--blue-bright);
+            border-radius: 16px;
+            padding: 1.2rem;
+            margin-bottom: 1.4rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .player-wrapper.active {
+            display: block;
+        }
+
+        .player-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .player-title-area h3 {
+            font-size: 1.05rem;
+            color: var(--blue-glow);
+            margin-bottom: 0.2rem;
+        }
+
+        .player-title-area span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .player-controls-top {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .btn-close-player {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 0.4rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .btn-close-player:hover {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        video {
+            width: 100%;
+            max-height: 460px;
+            border-radius: 12px;
+            background: #000000;
+            outline: none;
+        }
+
+        /* Navigasi Pilihan Menu Minimalis (2x2 di HP, 4 Kolom di Desktop) */
+        .menu-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.65rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .tab-btn {
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 11px;
+            padding: 0.7rem 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            gap: 0.45rem;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--blue-bright);
+            color: var(--text-light);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0e2252 0%, var(--blue-primary) 100%);
+            border-color: var(--blue-glow);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+        }
+
+        .tab-title {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        .upload-badge {
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--blue-glow);
+            font-size: 0.75rem;
+            padding: 0.16rem 0.52rem;
+            border-radius: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Panel Konten (Tertutup saat awal dibuka) */
+        .panel {
+            display: none;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+            animation: fadeIn 0.22s ease;
+            text-align: left;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .welcome-hint {
+            background: var(--surface-dark);
+            border: 1px dashed var(--border-dark);
+            border-radius: 14px;
+            padding: 1.35rem 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .welcome-hint.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+        .panel-header h3 {
+            color: var(--text-light);
+            font-size: 1.15rem;
+        }
+
+        .pill-info {
+            background: rgba(37, 99, 235, 0.18);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #93c5fd;
+            padding: 0.3rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Panel Khusus Admin */
+        .admin-panel {
+            display: none;
+            background: linear-gradient(145deg, #0a1226, #070b16);
+            border: 1px solid var(--blue-bright);
+            border-radius: 14px;
+            padding: 1.35rem;
+            margin-bottom: 1.4rem;
+            text-align: left;
+        }
+
+        .admin-panel.unlocked {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .admin-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+        .admin-panel-header h4 {
+            color: var(--blue-glow);
+            font-size: 1rem;
+        }
+
+        .github-config-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+            padding: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .github-config-box h5 {
+            color: #93c5fd;
+            font-size: 0.88rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .github-config-box p {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            margin-bottom: 0.7rem;
+            line-height: 1.45;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+        }
+
+        .form-group {
+            margin-bottom: 0.9rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.83rem;
+            color: #cbd5e1;
+            margin-bottom: 0.35rem;
+            font-weight: 600;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"] {
+            width: 100%;
+            padding: 0.75rem 0.95rem;
+            background: var(--bg-black);
+            border: 1px solid var(--border-dark);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--blue-bright);
+        }
+
+        .media-picker-box {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: var(--bg-black);
+            border: 1px dashed var(--blue-bright);
+            border-radius: 10px;
+            padding: 0.8rem 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            touch-action: manipulation;
+        }
+
+        .media-picker-box:hover {
+            background: rgba(37, 99, 235, 0.12);
+            border-color: var(--blue-glow);
+        }
+
+        .btn-pick-media {
+            background: linear-gradient(135deg, var(--blue-primary), #1d4ed8);
+            color: #ffffff;
+            border: none;
+            padding: 0.5rem 0.95rem;
+            border-radius: 7px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .selected-media-name {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .selected-media-name.has-file {
+            color: var(--blue-glow);
+            font-weight: 600;
+        }
+
+        .hidden-file-input {
+            display: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--blue-primary), #1d4ed8);
+            color: #ffffff;
+            border: 1px solid var(--blue-bright);
+            padding: 0.75rem 1.3rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--blue-bright);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .upload-status {
+            margin-top: 0.85rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .upload-status.loading {
+            display: block;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: var(--blue-glow);
+        }
+
+        .upload-status.success {
+            display: block;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+        }
+
+        .upload-status.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+        }
+
+        /* Daftar Video, Koleksi, & Riwayat */
+        .video-list {
+            list-style: none;
+        }
+
+        .video-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.15rem;
+            border-radius: 12px;
+            background: var(--surface-card);
+            border: 1px solid var(--border-dark);
+            margin-bottom: 0.8rem;
+            transition: border-color 0.2s;
+            text-align: left;
+        }
+
+        .video-item:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .video-item-info h4 {
+            color: var(--text-light);
+            font-size: 1.02rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .video-item-info span {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--blue-glow);
+        }
+
+        .video-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-shrink: 0;
+        }
+
+        .btn-watch {
+            background: linear-gradient(135deg, var(--blue-primary), #1d4ed8);
+            color: #ffffff;
+            border: 1px solid var(--blue-bright);
+            padding: 0.48rem 0.95rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .btn-watch:hover {
+            background: var(--blue-bright);
+        }
+
+        .btn-collect {
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--blue-glow);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 0.48rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .btn-collect.saved {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(16, 185, 129, 0.55);
+            color: #6ee7b7;
+        }
+
+        .status-watched {
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--blue-glow);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.32rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 0.45rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: #ffffff;
+            border-color: var(--danger);
+        }
+
+        .empty-state {
+            text-align: left;
+            padding: 1.5rem 1.15rem;
+            color: var(--text-muted);
+            background: var(--bg-black);
+            border: 1px dashed var(--border-dark);
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+
+        /* Grid Total Video */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.9rem;
+        }
+
+        .summary-card {
+            background: linear-gradient(145deg, var(--surface-card), var(--bg-black));
+            border: 1px solid var(--border-dark);
+            padding: 1.25rem;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .summary-card h4 {
+            color: var(--blue-glow);
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.45rem;
+        }
+
+        .summary-card p {
+            color: var(--text-light);
+            font-size: 1.85rem;
+            font-weight: 800;
+        }
+
+        /* Footer & Tombol Akses Admin */
+        footer {
+            text-align: left;
+            padding: 1.5rem 1.5rem 2.2rem 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            border-top: 1px solid var(--border-dark);
+            background: #03050b;
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-content {
+            max-width: 920px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.8rem;
+        }
+
+        .admin-lock-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(37, 99, 235, 0.14);
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            color: #93c5fd;
+            padding: 0.6rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .admin-lock-btn:hover,
+        .admin-lock-btn:active {
+            background: var(--blue-primary);
+            border-color: var(--blue-glow);
+            color: #ffffff;
+        }
+
+        /* Modal Sandi Admin */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 10, 0.86);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--surface-dark);
+            border: 1px solid var(--blue-bright);
+            border-radius: 16px;
+            padding: 1.65rem;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
+            animation: fadeIn 0.2s ease;
+            text-align: left;
+        }
+
+        .modal-box h3 {
+            color: var(--text-light);
+            font-size: 1.15rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .modal-box p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-box input[type="password"] {
+            width: 100%;
+            padding: 0.78rem 0.95rem;
+            background: var(--bg-black);
+            border: 1px solid var(--border-dark);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            outline: none;
+        }
+
+        .modal-error {
+            color: #f87171;
+            font-size: 0.83rem;
+            margin-bottom: 0.8rem;
+            display: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-start;
+            gap: 0.65rem;
+        }
+
+        @media (max-width: 720px) {
+            .menu-tabs {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.55rem;
+            }
+            .tab-btn {
+                padding: 0.65rem 0.75rem;
+            }
+            .tab-title {
+                font-size: 0.82rem;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .video-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .video-actions {
+                width: 100%;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+                margin-top: 0.4rem;
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+            .live-time {
+                font-size: 1.05rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <div class="header-brand">
+                <h1>V9K app</h1>
+                <div class="badge-year">Tahun Dibuat: 2026</div>
+                <p>Pilihan video terbaik dan gratis untuk anda</p>
+            </div>
+            <!-- Jam, Menit, dan Detik Real-Time Pojok Kanan Atas -->
+            <div class="live-clock-box" aria-label="Waktu Saat Ini">
+                <div class="live-time" id="liveClockTime">00:00:00</div>
+                <div class="live-date" id="liveClockDate">Memuat tanggal...</div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Pemutar Video MP4 Internal -->
+        <div class="player-wrapper" id="playerWrapper">
+            <div class="player-top">
+                <div class="player-title-area">
+                    <h3 id="nowPlayingTitle">Memutar Video...</h3>
+                    <span id="nowPlayingMeta">Tanggal upload: -</span>
+                </div>
+                <div class="player-controls-top">
+                    <button type="button" class="btn-collect" id="btnPlayerSave">&#9733; Simpan</button>
+                    <button type="button" class="btn-close-player" id="btnClosePlayer">Tutup</button>
+                </div>
+            </div>
+            <video id="mp4Player" controls playsinline>
+                Browser Anda tidak mendukung pemutar video MP4.
+            </video>
+        </div>
+
+        <!-- Pilihan Menu Utama Minimalis (Semua Tidak Aktif Saat Awal Dibuka) -->
+        <div class="menu-tabs">
+            <button type="button" class="tab-btn" data-tab="video-baru">
+                <span class="tab-title">&#9654; Video Baru</span>
+                <span class="upload-badge" id="tabUploadCount">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="koleksi-video">
+                <span class="tab-title">&#9733; Koleksi</span>
+                <span class="upload-badge" id="tabCollectionCount">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="riwayat-tontonan">
+                <span class="tab-title">&#128337; Riwayat</span>
+                <span class="upload-badge" id="tabHistoryCount">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="total-video">
+                <span class="tab-title">&#128202; Total</span>
+                <span class="upload-badge">2026</span>
+            </button>
+        </div>
+
+        <!-- Petunjuk Singkat Sebelum Menu Dipilih -->
+        <div class="welcome-hint" id="welcomeHint">
+            Silakan pilih menu <strong>Video Baru</strong>, <strong>Koleksi</strong>, <strong>Riwayat</strong>, atau <strong>Total</strong> di atas untuk menampilkan daftar video.
+        </div>
+
+        <!-- Panel 1: Video Baru -->
+        <section id="video-baru" class="panel">
+            <div class="panel-header">
+                <h3>Daftar Video Baru</h3>
+                <span class="pill-info">Di-upload: <strong id="panelUploadCount">0</strong> Video</span>
+            </div>
+
+            <!-- Form Upload Langsung ke GitHub Khusus Admin (Tanpa Kategori) -->
+            <div class="admin-panel" id="adminPanel">
+                <div class="admin-panel-header">
+                    <h4>&#128274; Panel Admin: Upload Langsung ke GitHub</h4>
+                    <button type="button" class="btn-close-player" id="btnLockAdmin">Kunci Admin</button>
+                </div>
+
+                <div class="github-config-box">
+                    <h5>Koneksi Repository GitHub (Otomatis Tersimpan)</h5>
+                    <p>Isi GitHub Personal Access Token sekali saja. Saat upload video, file MP4 dan tanggal upload otomatis tersimpan ke GitHub.</p>
+                    <div class="form-grid">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="ghOwner">Username GitHub</label>
+                            <input type="text" id="ghOwner" value="RapaKeceAbizz-creator" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="ghRepo">Nama Repository</label>
+                            <input type="text" id="ghRepo" value="V9k-app-2026" required>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top:0.75rem; margin-bottom:0;">
+                        <label for="ghToken">GitHub Personal Access Token (Izin Contents: Read & Write)</label>
+                        <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx atau github_pat_xxxx">
+                    </div>
+                </div>
+
+                <form id="adminVideoForm">
+                    <div class="form-group">
+                        <label for="adminTitle">Judul Video</label>
+                        <input type="text" id="adminTitle" placeholder="Masukkan judul video..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pilih File Video MP4 (Maksimal 24 MB per file)</label>
+                        <div class="media-picker-box" id="mediaPickerBox">
+                            <button type="button" class="btn-pick-media">&#128193; Pilih Foto / Video</button>
+                            <span class="selected-media-name" id="selectedMediaLabel">Klik untuk membuka galeri / pemilih media...</span>
+                        </div>
+                        <input type="file" id="mediaFileInput" class="hidden-file-input" accept="video/mp4,video/*">
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="btnUploadGithub">&#9729; Upload Langsung ke GitHub</button>
+                    <div class="upload-status" id="uploadStatus"></div>
+                </form>
+            </div>
+
+            <!-- Daftar Video untuk Penonton -->
+            <ul class="video-list" id="catalogList"></ul>
+        </section>
+
+        <!-- Panel 2: Koleksi Saya -->
+        <section id="koleksi-video" class="panel">
+            <div class="panel-header">
+                <h3>Koleksi Video Tersimpan</h3>
+                <span class="pill-info">Tersimpan: <strong id="collectionBadgeCount">0</strong> Video</span>
+            </div>
+            <ul class="video-list" id="collectionList"></ul>
+        </section>
+
+        <!-- Panel 3: Riwayat Tontonan -->
+        <section id="riwayat-tontonan" class="panel">
+            <div class="panel-header">
+                <h3>Riwayat Tontonan</h3>
+                <span class="pill-info">Ditonton: <strong id="historyBadgeCount">0</strong> Video</span>
+            </div>
+            <ul class="video-list" id="historyList"></ul>
+        </section>
+
+        <!-- Panel 4: Total Video -->
+        <section id="total-video" class="panel">
+            <div class="panel-header">
+                <h3>Statistik Total Video</h3>
+                <span class="pill-info">V9K app &bull; 2026</span>
+            </div>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h4>Video Di-upload</h4>
+                    <p id="statTotalUploaded">0</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Koleksi Saya</h4>
+                    <p id="statTotalSaved">0</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Riwayat Tontonan</h4>
+                    <p id="statTotalWatched">0</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Tahun Dibuat</h4>
+                    <p>2026</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <span>&copy; 2026 V9K app &bull; Dibuat Tahun 2026</span>
+            <button type="button" class="admin-lock-btn" id="btnOpenAdminModal">&#128274; Mode Admin</button>
+        </div>
+    </footer>
+
+    <!-- Modal Input Sandi Admin -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-box">
+            <h3>Masuk Mode Admin</h3>
+            <p>Masukkan sandi admin untuk membuka fitur upload video langsung ke GitHub.</p>
+            <input type="password" id="adminPasswordInput" placeholder="Masukkan sandi admin...">
+            <div class="modal-error" id="adminPasswordError">Sandi salah! Hanya admin yang dapat mengakses.</div>
+            <div class="modal-actions">
+                <button type="button" class="btn-primary" id="btnVerifyAdmin">Masuk</button>
+                <button type="button" class="btn-close-player" id="btnCloseAdminModal">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           JAM, MENIT, DAN DETIK REAL-TIME
+           ===================================================================== */
+        function updateLiveClock() {
+            const now = new Date();
+            const jam = String(now.getHours()).padStart(2, '0');
+            const menit = String(now.getMinutes()).padStart(2, '0');
+            const detik = String(now.getSeconds()).padStart(2, '0');
+
+            document.getElementById('liveClockTime').textContent = `${jam}:${menit}:${detik}`;
+
+            const tanggalStr = now.toLocaleDateString('id-ID', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+            document.getElementById('liveClockDate').textContent = tanggalStr;
+        }
+
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+
+        /* =====================================================================
+           PENGATURAN ADMIN, KOLEKSI, RIWAYAT & GITHUB API
+           ===================================================================== */
+        const ADMIN_PASSWORD = "shulthonbaik";
+        const VIDEOS_JSON_PATH = "videos.json";
+
+        let ADMIN_VIDEOS = [
+            {
+                id: 1,
+                title: "Pengenalan Resmi V9K app",
+                file: "videos/video1.mp4",
+                uploadedAt: "28 Desember 2026"
+            }
+        ];
+
+        let isAdminUnlocked = false;
+        let selectedMediaFile = null;
+        let currentPlayingId = null;
+        let watchedVideos = [];
+        let savedCollection = [];
+
+        try {
+            watchedVideos = JSON.parse(localStorage.getItem('v9k_watched_history')) || [];
+            savedCollection = JSON.parse(localStorage.getItem('v9k_saved_collection')) || [];
+        } catch (e) {
+            watchedVideos = [];
+            savedCollection = [];
+        }
+
+        function formatTanggalIndonesia(dateObj) {
+            return dateObj.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        function saveHistory() {
+            try {
+                localStorage.setItem('v9k_watched_history', JSON.stringify(watchedVideos));
+            } catch (e) {}
+        }
+
+        function saveCollection() {
+            try {
+                localStorage.setItem('v9k_saved_collection', JSON.stringify(savedCollection));
+            } catch (e) {}
+        }
+
+        function isVideoSaved(videoId) {
+            return savedCollection.some(item => item.id === videoId);
+        }
+
+        function setStatus(type, message) {
+            const box = document.getElementById('uploadStatus');
+            box.className = `upload-status ${type}`;
+            box.textContent = message;
+        }
+
+        function updateCounters() {
+            const totalUploaded = ADMIN_VIDEOS.length;
+            document.getElementById('tabUploadCount').textContent = totalUploaded;
+            document.getElementById('panelUploadCount').textContent = totalUploaded;
+            document.getElementById('statTotalUploaded').textContent = totalUploaded;
+
+            const savedCount = savedCollection.length;
+            document.getElementById('tabCollectionCount').textContent = savedCount;
+            document.getElementById('collectionBadgeCount').textContent = savedCount;
+            document.getElementById('statTotalSaved').textContent = savedCount;
+
+            const watchedCount = watchedVideos.length;
+            document.getElementById('tabHistoryCount').textContent = watchedCount;
+            document.getElementById('historyBadgeCount').textContent = watchedCount;
+            document.getElementById('statTotalWatched').textContent = watchedCount;
+        }
+
+        function updatePlayerSaveButton() {
+            const btn = document.getElementById('btnPlayerSave');
+            if (!currentPlayingId) return;
+            if (isVideoSaved(currentPlayingId)) {
+                btn.classList.add('saved');
+                btn.innerHTML = '&#10003; Tersimpan';
+            } else {
+                btn.classList.remove('saved');
+                btn.innerHTML = '&#9733; Simpan';
+            }
+        }
+
+        function toggleSaveVideo(videoId) {
+            const video = ADMIN_VIDEOS.find(v => v.id === videoId) || savedCollection.find(v => v.id === videoId);
+            if (!video) return;
+
+            if (isVideoSaved(videoId)) {
+                savedCollection = savedCollection.filter(item => item.id !== videoId);
+            } else {
+                savedCollection.unshift({
+                    id: video.id,
+                    title: video.title,
+                    file: video.file,
+                    uploadedAt: video.uploadedAt || video.date || "2026",
+                    savedAt: formatTanggalIndonesia(new Date())
+                });
+            }
+
+            saveCollection();
+            renderCatalog();
+            renderCollection();
+            updatePlayerSaveButton();
+        }
+
+        function renderCatalog() {
+            const catalogList = document.getElementById('catalogList');
+            catalogList.innerHTML = '';
+
+            if (ADMIN_VIDEOS.length === 0) {
+                catalogList.innerHTML = `
+                    <li class="empty-state">
+                        Belum ada video yang di-upload oleh admin.
+                    </li>
+                `;
+                updateCounters();
+                return;
+            }
+
+            ADMIN_VIDEOS.forEach(video => {
+                const li = document.createElement('li');
+                li.className = 'video-item';
+                const uploadDateText = video.uploadedAt || video.date || "2026";
+                const saved = isVideoSaved(video.id);
+
+                const adminDeleteBtn = isAdminUnlocked
+                    ? `<button type="button" class="btn-delete" data-remove-id="${video.id}">Hapus</button>`
+                    : '';
+
+                li.innerHTML = `
+                    <div class="video-item-info">
+                        <h4>${video.title}</h4>
+                        <span>&#128197; Di-upload: ${uploadDateText}</span>
+                    </div>
+                    <div class="video-actions">
+                        <button type="button" class="btn-watch" data-play-id="${video.id}">
+                            &#9654; Tonton
+                        </button>
+                        <button type="button" class="btn-collect ${saved ? 'saved' : ''}" data-save-id="${video.id}">
+                            ${saved ? '&#10003; Tersimpan' : '&#9733; Simpan'}
+                        </button>
+                        ${adminDeleteBtn}
+                    </div>
+                `;
+                catalogList.appendChild(li);
+            });
+
+            updateCounters();
+        }
+
+        function renderCollection() {
+            const collectionList = document.getElementById('collectionList');
+            collectionList.innerHTML = '';
+
+            if (savedCollection.length === 0) {
+                collectionList.innerHTML = `
+                    <li class="empty-state">
+                        Koleksi masih kosong. Tekan tombol <strong>Simpan</strong> pada video untuk menyimpannya di sini.
+                    </li>
+                `;
+                updateCounters();
+                return;
+            }
+
+            savedCollection.forEach(video => {
+                const li = document.createElement('li');
+                li.className = 'video-item';
+                const uploadDateText = video.uploadedAt || "2026";
+                li.innerHTML = `
+                    <div class="video-item-info">
+                        <h4>${video.title}</h4>
+                        <span>&#128197; Di-upload: ${uploadDateText} &bull; Disimpan: ${video.savedAt}</span>
+                    </div>
+                    <div class="video-actions">
+                        <button type="button" class="btn-watch" data-play-id="${video.id}">
+                            &#9654; Tonton
+                        </button>
+                        <button type="button" class="btn-delete" data-unsave-id="${video.id}">
+                            Hapus
+                        </button>
+                    </div>
+                `;
+                collectionList.appendChild(li);
+            });
+
+            updateCounters();
+        }
+
+        async function loadVideosFromGitHub() {
+            try {
+                const response = await fetch(`${VIDEOS_JSON_PATH}?t=${Date.now()}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (Array.isArray(data)) {
+                        ADMIN_VIDEOS = data;
+                    }
+                }
+            } catch (err) {}
+            renderCatalog();
+        }
+
+        function playVideo(videoId) {
+            const video = ADMIN_VIDEOS.find(v => v.id === videoId) || savedCollection.find(v => v.id === videoId);
+            if (!video) return;
+
+            currentPlayingId = video.id;
+            const playerWrapper = document.getElementById('playerWrapper');
+            const mp4Player = document.getElementById('mp4Player');
+            const nowPlayingTitle = document.getElementById('nowPlayingTitle');
+            const nowPlayingMeta = document.getElementById('nowPlayingMeta');
+            const uploadDateText = video.uploadedAt || video.date || "2026";
+
+            nowPlayingTitle.textContent = video.title;
+            nowPlayingMeta.textContent = `Di-upload: ${uploadDateText}`;
+            mp4Player.src = video.file;
+            playerWrapper.classList.add('active');
+            updatePlayerSaveButton();
+            mp4Player.play().catch(() => {});
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            watchedVideos = watchedVideos.filter(item => item.id !== videoId);
+            watchedVideos.unshift({
+                id: video.id,
+                title: video.title,
+                uploadedAt: uploadDateText,
+                watchedAt: formatTanggalIndonesia(new Date())
+            });
+
+            saveHistory();
+            renderHistory();
+        }
+
+        function closePlayer() {
+            const playerWrapper = document.getElementById('playerWrapper');
+            const mp4Player = document.getElementById('mp4Player');
+            mp4Player.pause();
+            mp4Player.src = "";
+            currentPlayingId = null;
+            playerWrapper.classList.remove('active');
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+
+            if (watchedVideos.length === 0) {
+                historyList.innerHTML = `
+                    <li class="empty-state">
+                        Riwayat tontonan kosong. Pilih video pada menu Video Baru untuk mulai menonton.
+                    </li>
+                `;
+                updateCounters();
+                return;
+            }
+
+            watchedVideos.forEach(video => {
+                const li = document.createElement('li');
+                li.className = 'video-item';
+                const uploadDateText = video.uploadedAt || "2026";
+                li.innerHTML = `
+                    <div class="video-item-info">
+                        <h4>${video.title}</h4>
+                        <span>&#128197; Di-upload: ${uploadDateText} &bull; Ditonton: ${video.watchedAt}</span>
+                    </div>
+                    <div class="video-actions">
+                        <span class="status-watched">Telah Ditonton</span>
+                        <button type="button" class="btn-delete" data-delete-history="${video.id}">
+                            Hapus
+                        </button>
+                    </div>
+                `;
+                historyList.appendChild(li);
+            });
+
+            updateCounters();
+        }
+
+        function deleteWatchedVideo(id) {
+            watchedVideos = watchedVideos.filter(video => video.id !== id);
+            saveHistory();
+            renderHistory();
+        }
+
+        /* Toggle Panel: Jika tombol diklik lagi, panel ditutup kembali agar hemat layar */
+        function openTab(tabId, btnElement, forceOpen = false) {
+            const targetPanel = document.getElementById(tabId);
+            const isAlreadyOpen = targetPanel.classList.contains('active');
+            const welcomeHint = document.getElementById('welcomeHint');
+
+            document.querySelectorAll('.panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            if (isAlreadyOpen && !forceOpen) {
+                welcomeHint.classList.remove('hidden');
+                return;
+            }
+
+            targetPanel.classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
+            welcomeHint.classList.add('hidden');
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = reader.result;
+                    const base64 = result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binary);
+        }
+
+        async function githubPutFile(owner, repo, token, path, base64Content, commitMessage) {
+            const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+            const headers = {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            let sha = null;
+            const checkRes = await fetch(apiUrl, { headers });
+            if (checkRes.ok) {
+                const existing = await checkRes.json();
+                sha = existing.sha;
+            }
+
+            const body = {
+                message: commitMessage,
+                content: base64Content
+            };
+            if (sha) body.sha = sha;
+
+            const putRes = await fetch(apiUrl, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(body)
+            });
+
+            if (!putRes.ok) {
+                const errData = await putRes.json().catch(() => ({}));
+                throw new Error(errData.message || `Gagal menyimpan ${path} (${putRes.status})`);
+            }
+            return await putRes.json();
+        }
+
+        async function syncVideosJsonToGitHub(owner, repo, token, updatedList) {
+            const jsonText = JSON.stringify(updatedList, null, 2);
+            const base64Json = utf8ToBase64(jsonText);
+            await githubPutFile(
+                owner,
+                repo,
+                token,
+                VIDEOS_JSON_PATH,
+                base64Json,
+                'Update daftar video V9K app'
+            );
+        }
+
+        async function removeAdminVideoFromGitHub(id) {
+            if (!isAdminUnlocked) return;
+            const owner = document.getElementById('ghOwner').value.trim();
+            const repo = document.getElementById('ghRepo').value.trim();
+            const token = document.getElementById('ghToken').value.trim();
+
+            if (!token) {
+                alert('Masukkan GitHub Personal Access Token terlebih dahulu untuk menghapus dari GitHub.');
+                return;
+            }
+
+            if (!confirm('Hapus video ini dari daftar website di GitHub?')) return;
+
+            try {
+                setStatus('loading', 'Menghapus video dari daftar GitHub...');
+                const updatedList = ADMIN_VIDEOS.filter(v => v.id !== id);
+                await syncVideosJsonToGitHub(owner, repo, token, updatedList);
+                ADMIN_VIDEOS = updatedList;
+                renderCatalog();
+                setStatus('success', 'Daftar video di GitHub berhasil diperbarui!');
+            } catch (err) {
+                setStatus('error', `Gagal menghapus: ${err.message}`);
+            }
+        }
+
+        function openAdminModal() {
+            if (isAdminUnlocked) {
+                const firstTab = document.querySelector('.tab-btn[data-tab="video-baru"]');
+                openTab('video-baru', firstTab, true);
+                document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            document.getElementById('adminPasswordError').style.display = 'none';
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('adminModal').classList.add('active');
+            setTimeout(() => document.getElementById('adminPasswordInput').focus(), 120);
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.remove('active');
+        }
+
+        function verifyAdminPassword() {
+            const input = document.getElementById('adminPasswordInput').value.trim();
+            if (input === ADMIN_PASSWORD) {
+                isAdminUnlocked = true;
+                closeAdminModal();
+                const adminPanel = document.getElementById('adminPanel');
+                adminPanel.classList.add('unlocked');
+                const firstTab = document.querySelector('.tab-btn[data-tab="video-baru"]');
+                openTab('video-baru', firstTab, true);
+                renderCatalog();
+                adminPanel.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                document.getElementById('adminPasswordError').style.display = 'block';
+            }
+        }
+
+        function lockAdmin() {
+            isAdminUnlocked = false;
+            document.getElementById('adminPanel').classList.remove('unlocked');
+            renderCatalog();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedOwner = localStorage.getItem('v9k_gh_owner');
+            const savedRepo = localStorage.getItem('v9k_gh_repo');
+            const savedToken = localStorage.getItem('v9k_gh_token');
+            if (savedOwner) document.getElementById('ghOwner').value = savedOwner;
+            if (savedRepo) document.getElementById('ghRepo').value = savedRepo;
+            if (savedToken) document.getElementById('ghToken').value = savedToken;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    openTab(this.getAttribute('data-tab'), this, false);
+                });
+            });
+
+            document.getElementById('btnOpenAdminModal').addEventListener('click', openAdminModal);
+            document.getElementById('btnCloseAdminModal').addEventListener('click', closeAdminModal);
+            document.getElementById('btnVerifyAdmin').addEventListener('click', verifyAdminPassword);
+            document.getElementById('btnLockAdmin').addEventListener('click', lockAdmin);
+            document.getElementById('btnClosePlayer').addEventListener('click', closePlayer);
+
+            document.getElementById('btnPlayerSave').addEventListener('click', function() {
+                if (currentPlayingId) toggleSaveVideo(currentPlayingId);
+            });
+
+            document.getElementById('adminModal').addEventListener('click', function(e) {
+                if (e.target === this) closeAdminModal();
+            });
+
+            document.getElementById('adminPasswordInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    verifyAdminPassword();
+                }
+            });
+
+            document.getElementById('mediaPickerBox').addEventListener('click', function() {
+                document.getElementById('mediaFileInput').click();
+            });
+
+            document.getElementById('mediaFileInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const label = document.getElementById('selectedMediaLabel');
+                if (file) {
+                    selectedMediaFile = file;
+                    const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                    label.textContent = `Terpilih: ${file.name} (${sizeMB} MB)`;
+                    label.classList.add('has-file');
+                } else {
+                    selectedMediaFile = null;
+                    label.textContent = 'Klik untuk membuka galeri / pemilih media...';
+                    label.classList.remove('has-file');
+                }
+            });
+
+            document.getElementById('adminVideoForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                if (!isAdminUnlocked) return;
+
+                const owner = document.getElementById('ghOwner').value.trim();
+                const repo = document.getElementById('ghRepo').value.trim();
+                const token = document.getElementById('ghToken').value.trim();
+                const title = document.getElementById('adminTitle').value.trim();
+                const uploadBtn = document.getElementById('btnUploadGithub');
+
+                if (!owner || !repo || !token) {
+                    setStatus('error', 'Harap isi Username GitHub, Nama Repository, dan GitHub Personal Access Token.');
+                    return;
+                }
+
+                if (!selectedMediaFile) {
+                    setStatus('error', 'Silakan pilih file video MP4 terlebih dahulu.');
+                    return;
+                }
+
+                if (selectedMediaFile.size > 24 * 1024 * 1024) {
+                    setStatus('error', 'Ukuran file melebihi 24 MB. Kompres video terlebih dahulu agar diterima GitHub API.');
+                    return;
+                }
+
+                localStorage.setItem('v9k_gh_owner', owner);
+                localStorage.setItem('v9k_gh_repo', repo);
+                localStorage.setItem('v9k_gh_token', token);
+
+                uploadBtn.disabled = true;
+
+                try {
+                    const cleanFileName = selectedMediaFile.name
+                        .replace(/[^a-zA-Z0-9._-]/g, '_')
+                        .toLowerCase();
+                    const uniqueFileName = `${Date.now()}_${cleanFileName}`;
+                    const targetVideoPath = `videos/${uniqueFileName}`;
+                    const uploadDateStr = formatTanggalIndonesia(new Date());
+
+                    setStatus('loading', '1/2 Mengunggah file video MP4 ke folder videos/ di GitHub...');
+                    const base64Video = await fileToBase64(selectedMediaFile);
+                    await githubPutFile(
+                        owner,
+                        repo,
+                        token,
+                        targetVideoPath,
+                        base64Video,
+                        `Upload video: ${title}`
+                    );
+
+                    setStatus('loading', '2/2 Memperbarui katalog videos.json di GitHub...');
+                    const newId = ADMIN_VIDEOS.length > 0
+                        ? Math.max(...ADMIN_VIDEOS.map(v => v.id)) + 1
+                        : 1;
+
+                    const newVideoEntry = {
+                        id: newId,
+                        title: title,
+                        file: targetVideoPath,
+                        uploadedAt: uploadDateStr
+                    };
+
+                    const updatedList = [newVideoEntry, ...ADMIN_VIDEOS];
+                    await syncVideosJsonToGitHub(owner, repo, token, updatedList);
+
+                    ADMIN_VIDEOS = updatedList;
+                    renderCatalog();
+
+                    document.getElementById('adminTitle').value = '';
+                    selectedMediaFile = null;
+                    const label = document.getElementById('selectedMediaLabel');
+                    label.textContent = 'Klik untuk membuka galeri / pemilih media...';
+                    label.classList.remove('has-file');
+
+                    setStatus('success', `Berhasil! Video "${title}" (${uploadDateStr}) sudah tersimpan di GitHub.`);
+                } catch (err) {
+                    setStatus('error', `Upload gagal: ${err.message}`);
+                } finally {
+                    uploadBtn.disabled = false;
+                }
+            });
+
+            document.getElementById('catalogList').addEventListener('click', function(e) {
+                const playBtn = e.target.closest('[data-play-id]');
+                if (playBtn) {
+                    playVideo(Number(playBtn.getAttribute('data-play-id')));
+                    return;
+                }
+                const saveBtn = e.target.closest('[data-save-id]');
+                if (saveBtn) {
+                    toggleSaveVideo(Number(saveBtn.getAttribute('data-save-id')));
+                    return;
+                }
+                const removeBtn = e.target.closest('[data-remove-id]');
+                if (removeBtn) {
+                    removeAdminVideoFromGitHub(Number(removeBtn.getAttribute('data-remove-id')));
+                }
+            });
+
+            document.getElementById('collectionList').addEventListener('click', function(e) {
+                const playBtn = e.target.closest('[data-play-id]');
+                if (playBtn) {
+                    playVideo(Number(playBtn.getAttribute('data-play-id')));
+                    return;
+                }
+                const unsaveBtn = e.target.closest('[data-unsave-id]');
+                if (unsaveBtn) {
+                    toggleSaveVideo(Number(unsaveBtn.getAttribute('data-unsave-id')));
+                }
+            });
+
+            document.getElementById('historyList').addEventListener('click', function(e) {
+                const deleteBtn = e.target.closest('[data-delete-history]');
+                if (deleteBtn) {
+                    deleteWatchedVideo(Number(deleteBtn.getAttribute('data-delete-history')));
+                }
+            });
+
+            loadVideosFromGitHub();
+            renderCollection();
+            renderHistory();
+        });
+    </script>
+
+</body>
+</html>
